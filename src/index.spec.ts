@@ -340,12 +340,33 @@ describe("hasBody(req)", () => {
       const req = { headers: { "content-length": "bogus" } };
       assert.strictEqual(hasBody(req), false);
     });
+
+    it.each(["", " ", "-1", "1.5", "1e3", "0x10"])(
+      "should be false when %j",
+      (value) => {
+        const req = { headers: { "content-length": value } };
+        assert.strictEqual(hasBody(req), false);
+      },
+    );
   });
 
   describe("transfer-encoding", () => {
     it("should indicate body", () => {
       const req = { headers: { "transfer-encoding": "chunked" } };
       assert.strictEqual(hasBody(req), true);
+    });
+
+    it("should be false when empty", () => {
+      const req = { headers: { "transfer-encoding": "" } };
+      assert.strictEqual(hasBody(req), false);
+      assert.strictEqual(
+        hasBody({ headers: { "transfer-encoding": ["", " "] } }),
+        false,
+      );
+      assert.strictEqual(
+        hasBody({ headers: { "transfer-encoding": ["", "chunked"] } }),
+        true,
+      );
     });
   });
 });

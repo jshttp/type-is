@@ -19,10 +19,23 @@ export interface RequestLike {
  * `transfer-encoding` or `content-length` headers set.
  */
 export function hasBody(req: RequestLike): boolean {
-  return (
-    req.headers["transfer-encoding"] !== undefined ||
-    !Number.isNaN(Number(req.headers["content-length"]))
-  );
+  const transferEncoding = req.headers["transfer-encoding"];
+  if (
+    transferEncoding !== undefined &&
+    (Array.isArray(transferEncoding)
+      ? transferEncoding.some((value) => value.trim() !== "")
+      : transferEncoding.trim() !== "")
+  ) {
+    return true;
+  }
+
+  const contentLength = req.headers["content-length"];
+  const value = Array.isArray(contentLength)
+    ? contentLength.length === 1
+      ? contentLength[0]
+      : undefined
+    : contentLength;
+  return value !== undefined && /^\d+$/.test(value.trim());
 }
 
 /**
