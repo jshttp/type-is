@@ -72,8 +72,8 @@ export function match(expected: string): (actual: string) => boolean {
     throw new TypeError(`Invalid mime type: ${expected}`);
   }
 
-  const type = expected.slice(0, expectedSlash);
-  let subtype = expected.slice(expectedSlash + 1);
+  const type = expected.slice(0, expectedSlash).toLowerCase();
+  let subtype = expected.slice(expectedSlash + 1).toLowerCase();
   let suffix = "";
 
   if (subtype.startsWith("*+")) {
@@ -85,6 +85,7 @@ export function match(expected: string): (actual: string) => boolean {
     if (!suffix) return (actual: string) => isTypeValid(actual);
 
     return (actual: string) => {
+        actual = actual.toLowerCase();
       return (
         actual.charAt(actual.length - suffix.length - 1) !== "/" &&
         actual.endsWith(suffix) &&
@@ -95,6 +96,7 @@ export function match(expected: string): (actual: string) => boolean {
 
   if (type === "*") {
     return (actual: string) => {
+        actual = actual.toLowerCase();
       return (
         actual.charAt(actual.length - subtype.length - 1) === "/" &&
         actual.endsWith(subtype) &&
@@ -105,6 +107,7 @@ export function match(expected: string): (actual: string) => boolean {
 
   if (subtype === "*") {
     return (actual: string) => {
+        actual = actual.toLowerCase();
       return (
         actual.charAt(type.length) === "/" &&
         actual.startsWith(type) &&
@@ -114,7 +117,8 @@ export function match(expected: string): (actual: string) => boolean {
     };
   }
 
-  return (actual: string): boolean => actual === expected;
+  const normalized = `${type}/${subtype}`;
+    return (actual: string): boolean => actual.toLowerCase() === normalized;
 }
 
 interface Pattern {
