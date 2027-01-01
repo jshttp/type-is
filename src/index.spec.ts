@@ -565,7 +565,17 @@ describe("match(expected)", () => {
     assert.strictEqual(matches("text/html+xml"), false);
   });
 
-  it("should perform type wildcard matching", () => {
+  it("should ignore casing", () => {
+      assert.strictEqual(match("TEXT/HTML")("text/html"), true);
+      assert.strictEqual(match("text/html")("TEXT/HTML"), true);
+      assert.strictEqual(match("Text/*")("TEXT/HTML"), true);
+      assert.strictEqual(match("*/HTML")("text/html"), true);
+      assert.strictEqual(match("*/*+XML")("text/html+xml"), true);
+      assert.strictEqual(match("text/*+XML")("text/html+xml"), true);
+      assert.strictEqual(match("TEXT/HTML")("text/plain"), false);
+    });
+
+    it("should perform type wildcard matching", () => {
     const matches = match("*/html");
     assert.strictEqual(matches("text/html"), true);
     assert.strictEqual(matches("application/html"), true);
